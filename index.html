@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineare Funktionen – m und n finden</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #203047;
+      --muted: #64748b;
+      --paper: #f4f7fb;
+      --card: #fff;
+      --blue: #4263eb;
+      --green: #17834e;
+      --red: #b8323c;
+      --border: #dce4ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    header { margin-bottom: 22px; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.15;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    p { margin: 0 0 10px; }
+    .intro, .subtle { color: var(--muted); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, .85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: 0 8px 24px rgb(34 54 84 / 5%);
+    }
+
+    .graph-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #fbfdff;
+    }
+
+    svg { display: block; width: 100%; height: auto; }
+    .grid-line { stroke: #e6ecf4; stroke-width: 1; }
+    .axis { stroke: #34445a; stroke-width: 2; }
+    .tick-label, .axis-label {
+      fill: #53647b;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .tick-label {
+      paint-order: stroke;
+      stroke: #fbfdff;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+    .axis-label { font-size: 14px; font-weight: 700; }
+
+    .function-list { display: grid; gap: 13px; }
+
+    .function-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--line-color);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .function-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      font-weight: 750;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 5px;
+      border-radius: 5px;
+      background: var(--line-color);
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label { display: block; font-size: .9rem; font-weight: 650; }
+
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px 10px;
+      border: 1px solid #bdc9d9;
+      border-radius: 8px;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid #91a7ff;
+      outline-offset: 2px;
+    }
+
+    .feedback { min-height: 1.5em; margin: 8px 0 0; font-size: .9rem; }
+    .feedback.good { color: var(--green); font-weight: 650; }
+    .feedback.try { color: var(--red); }
+    .feedback.hint { color: #825a00; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(.94); }
+    button.secondary {
+      border-color: #cbd6e5;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .overall { min-height: 1.6em; margin: 12px 0 0; font-weight: 700; }
+    .overall.good { color: var(--green); }
+    .solution { margin: 10px 0 0; color: var(--ink); }
+
+    details {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f9fbfe;
+    }
+
+    summary { cursor: pointer; font-weight: 750; }
+    details p { margin: 10px 0 0; color: #42536a; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 800px) {
+      main { margin: 20px auto; }
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 440px) {
+      main { width: min(100% - 20px, 600px); }
+      .card { padding: 14px; }
+      .actions button { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Finde m und n!</h1>
+      <p class="intro">Lies die Geraden im Koordinatensystem ab und bestimme ihre Funktionsgleichungen <strong>f(x) = mx + n</strong>.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="graph-title">
+        <h2 id="graph-title">Das Koordinatensystem</h2>
+        <div class="graph-wrap">
+          <svg id="graph" viewBox="0 0 560 500" role="img" aria-labelledby="graph-title graph-description">
+            <desc id="graph-description">Ein Koordinatensystem mit vier farbigen Geraden. Jede Gerade ist mit einem Buchstaben gekennzeichnet.</desc>
+          </svg>
+        </div>
+        <p class="subtle">Jeder Kästchenschritt entspricht einer Einheit.</p>
+      </section>
+
+      <section class="card" aria-labelledby="answers-title">
+        <h2 id="answers-title">Deine Antworten</h2>
+        <p class="subtle">Gib m als Bruch oder ganze Zahl ein (zum Beispiel 2/3 oder -1). n ist eine ganze Zahl.</p>
+        <form id="answer-form">
+          <div id="function-list" class="function-list"></div>
+          <div class="actions">
+            <button type="submit">Antworten prüfen</button>
+            <button type="button" class="secondary" id="new-round">Neue Runde</button>
+            <button type="button" class="secondary" id="show-solutions">Lösungen anzeigen</button>
+          </div>
+        </form>
+        <p id="overall" class="overall" role="status" aria-live="polite"></p>
+        <div id="solutions" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <details>
+      <summary>Tipp: Wie liest du m und n ab?</summary>
+      <p><strong>n</strong> ist der y-Achsenabschnitt: Suche den Punkt, an dem die Gerade die y-Achse schneidet.</p>
+      <p><strong>m</strong> beschreibt die Steigung. Wähle zwei gut erkennbare Gitterpunkte auf der Geraden und rechne: <strong>m = Änderung nach oben oder unten ÷ Änderung nach rechts</strong>. Geht die Gerade nach rechts nach unten, ist m negativ.</p>
+    </details>
+  </main>
+
+  <script>
+    (() => {
+      const svg = document.getElementById("graph");
+      const list = document.getElementById("function-list");
+      const form = document.getElementById("answer-form");
+      const overall = document.getElementById("overall");
+      const solutions = document.getElementById("solutions");
+      const solutionButton = document.getElementById("show-solutions");
+      const colors = ["#d9485f", "#2878b5", "#198754", "#9254a5"];
+      const labels = ["A", "B", "C", "D"];
+      const min = -8;
+      const max = 8;
+      const left = 54;
+      const top = 24;
+      const size = 448;
+      const step = size / (max - min);
+      const slopes = [
+        { num: -3, den: 2 }, { num: -1, den: 1 }, { num: -3, den: 4 },
+        { num: -2, den: 3 }, { num: -1, den: 2 }, { num: -1, den: 3 },
+        { num: 1, den: 3 }, { num: 1, den: 2 }, { num: 2, den: 3 },
+        { num: 3, den: 4 }, { num: 1, den: 1 }, { num: 3, den: 2 }
+      ];
+      let functions = [];
+
+      function xToSvg(x) { return left + (x - min) * step; }
+      function yToSvg(y) { return top + (max - y) * step; }
+
+      function addSvg(tag, attrs, text) {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+        if (text !== undefined) element.textContent = text;
+        svg.append(element);
+        return element;
+      }
+
+      function drawGrid() {
+        svg.replaceChildren();
+        const plotRight = left + size;
+        const plotBottom = top + size;
+        for (let value = min; value <= max; value++) {
+          const x = xToSvg(value);
+          const y = yToSvg(value);
+          addSvg("line", { x1: x, y1: top, x2: x, y2: plotBottom, class: "grid-line" });
+          addSvg("line", { x1: left, y1: y, x2: plotRight, y2: y, class: "grid-line" });
+          if (value !== 0) {
+            addSvg("text", { x, y: yToSvg(0) + 18, "text-anchor": "middle", class: "tick-label" }, String(value));
+            addSvg("text", { x: xToSvg(0) - 9, y: y + 4, "text-anchor": "end", class: "tick-label" }, String(value));
+          }
+        }
+        addSvg("line", { x1: left, y1: yToSvg(0), x2: plotRight, y2: yToSvg(0), class: "axis" });
+        addSvg("line", { x1: xToSvg(0), y1: top, x2: xToSvg(0), y2: plotBottom, class: "axis" });
+        addSvg("text", { x: plotRight + 10, y: yToSvg(0) + 5, class: "axis-label" }, "x");
+        addSvg("text", { x: xToSvg(0) + 8, y: top + 8, class: "axis-label" }, "y");
+        addSvg("text", { x: xToSvg(0) - 8, y: yToSvg(0) + 17, "text-anchor": "end", class: "tick-label" }, "0");
+      }
+
+      function drawFunctions() {
+        drawGrid();
+        functions.forEach((fn, index) => {
+          const slope = fn.num / fn.den;
+          const candidates = [
+            [min, slope * min + fn.n], [max, slope * max + fn.n],
+            [(min - fn.n) / slope, min], [(max - fn.n) / slope, max]
+          ].filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y) &&
+            x >= min && x <= max && y >= min && y <= max);
+          const unique = candidates.filter(([x, y], i) =>
+            candidates.findIndex(([otherX, otherY]) =>
+              Math.abs(x - otherX) < 1e-8 && Math.abs(y - otherY) < 1e-8) === i);
+          if (unique.length < 2) return;
+
+          const [start, end] = [unique[0], unique[1]];
+          addSvg("line", {
+            x1: xToSvg(start[0]), y1: yToSvg(start[1]),
+            x2: xToSvg(end[0]), y2: yToSvg(end[1]),
+            stroke: colors[index], "stroke-width": 3.5, "stroke-linecap": "round"
+          });
+
+          const labelPoint = slope > 0 ? end : start;
+          const labelY = Math.max(top + 12, Math.min(top + size - 4, yToSvg(labelPoint[1]) + (labelPoint[1] > 6 ? -9 : 16)));
+          addSvg("text", {
+            x: xToSvg(labelPoint[0]) + (labelPoint[0] > 6 ? -8 : 8),
+            y: labelY,
+            fill: colors[index],
+            "font-size": 17,
+            "font-weight": 800,
+            "text-anchor": labelPoint[0] > 6 ? "end" : "start"
+          }, labels[index]);
+        });
+      }
+
+      function reduceFraction(num, den) {
+        const gcd = (a, b) => b === 0n ? a : gcd(b, a % b);
+        if (den < 0n) { num = -num; den = -den; }
+        const divisor = gcd(num < 0n ? -num : num, den);
+        return [num / divisor, den / divisor];
+      }
+
+      function parseFraction(value) {
+        const match = value.trim().match(/^([+-]?\d+)(?:\s*\/\s*([+-]?\d+))?$/);
+        if (!match) return null;
+        let num = BigInt(match[1]);
+        let den = match[2] ? BigInt(match[2]) : 1n;
+        if (den === 0n) return null;
+        return reduceFraction(num, den);
+      }
+
+      function slopeText(fn) {
+        return fn.den === 1 ? String(fn.num) : `${fn.num}/${fn.den}`;
+      }
+
+      function equationText(fn) {
+        const nText = fn.n < 0 ? ` - ${Math.abs(fn.n)}` : ` + ${fn.n}`;
+        return `f(x) = ${slopeText(fn)}x${nText}`;
+      }
+
+      function renderInputs() {
+        list.replaceChildren();
+        functions.forEach((fn, index) => {
+          const card = document.createElement("div");
+          card.className = "function-card";
+          card.style.setProperty("--line-color", colors[index]);
+          const heading = document.createElement("div");
+          heading.className = "function-heading";
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.setAttribute("aria-hidden", "true");
+          const title = document.createElement("span");
+          title.textContent = `Gerade ${labels[index]}`;
+          heading.append(swatch, title);
+
+          const inputs = document.createElement("div");
+          inputs.className = "inputs";
+          const mLabel = document.createElement("label");
+          mLabel.textContent = "m (Steigung)";
+          const mInput = document.createElement("input");
+          mInput.type = "text";
+          mInput.inputMode = "text";
+          mInput.name = `m-${index}`;
+          mInput.placeholder = "z. B. 2/3";
+          mInput.autocomplete = "off";
+          mInput.setAttribute("aria-label", `Steigung m für Gerade ${labels[index]}`);
+          mLabel.append(mInput);
+          const nLabel = document.createElement("label");
+          nLabel.textContent = "n (y-Achsenabschnitt)";
+          const nInput = document.createElement("input");
+          nInput.type = "text";
+          nInput.inputMode = "numeric";
+          nInput.name = `n-${index}`;
+          nInput.placeholder = "z. B. -2";
+          nInput.autocomplete = "off";
+          nInput.setAttribute("aria-label", `y-Achsenabschnitt n für Gerade ${labels[index]}`);
+          nLabel.append(nInput);
+          inputs.append(mLabel, nLabel);
+
+          const feedback = document.createElement("p");
+          feedback.className = "feedback";
+          feedback.id = `feedback-${index}`;
+          feedback.setAttribute("aria-live", "polite");
+          card.append(heading, inputs, feedback);
+          list.append(card);
+        });
+      }
+
+      function makeRound() {
+        const available = slopes.slice();
+        functions = [];
+        for (let i = 0; i < labels.length; i++) {
+          const slopeIndex = Math.floor(Math.random() * available.length);
+          const slope = available.splice(slopeIndex, 1)[0];
+          functions.push({ ...slope, n: Math.floor(Math.random() * 9) - 4 });
+        }
+        drawFunctions();
+        renderInputs();
+        overall.textContent = "";
+        overall.className = "overall";
+        solutions.replaceChildren();
+        solutionButton.textContent = "Lösungen anzeigen";
+        solutionButton.setAttribute("aria-expanded", "false");
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        let correctCount = 0;
+        functions.forEach((fn, index) => {
+          const mInput = form.elements.namedItem(`m-${index}`);
+          const nInput = form.elements.namedItem(`n-${index}`);
+          const feedback = document.getElementById(`feedback-${index}`);
+          const answerSlope = parseFraction(mInput.value);
+          const answerN = nInput.value.trim();
+          const validN = /^[+-]?\d+$/.test(answerN);
+          const correctM = answerSlope !== null &&
+            answerSlope[0] * BigInt(fn.den) === BigInt(fn.num) * answerSlope[1];
+          const correctIntercept = validN && BigInt(answerN) === BigInt(fn.n);
+
+          if (correctM && correctIntercept) {
+            feedback.textContent = "Richtig! Beide Werte stimmen.";
+            feedback.className = "feedback good";
+            correctCount++;
+          } else if (!answerSlope && mInput.value.trim() !== "") {
+            feedback.textContent = "Bitte gib m als Bruch (z. B. 2/3) oder ganze Zahl ein.";
+            feedback.className = "feedback try";
+          } else if (answerSlope && !validN && answerN !== "") {
+            feedback.textContent = "n muss eine ganze Zahl sein.";
+            feedback.className = "feedback try";
+          } else if (answerSlope && !correctM && validN && correctIntercept) {
+            feedback.textContent = "n stimmt. Prüfe bei m noch einmal die Steigung.";
+            feedback.className = "feedback try";
+          } else if (answerSlope && correctM && validN && !correctIntercept) {
+            feedback.textContent = "m stimmt. Prüfe noch den Schnittpunkt mit der y-Achse.";
+            feedback.className = "feedback try";
+          } else {
+            feedback.textContent = "Noch nicht ganz. Lies m und n erneut am Graphen ab.";
+            feedback.className = "feedback try";
+          }
+        });
+
+        if (correctCount === functions.length) {
+          overall.textContent = "Super – alle Funktionsgleichungen sind richtig!";
+          overall.className = "overall good";
+        } else {
+          overall.textContent = `${correctCount} von ${functions.length} richtig. Du schaffst das!`;
+          overall.className = "overall";
+        }
+      });
+
+      solutionButton.addEventListener("click", () => {
+        if (solutions.childElementCount) {
+          solutions.replaceChildren();
+          solutionButton.textContent = "Lösungen anzeigen";
+          solutionButton.setAttribute("aria-expanded", "false");
+          return;
+        }
+        const heading = document.createElement("p");
+        heading.className = "solution";
+        heading.textContent = "Die Funktionsgleichungen:";
+        const listElement = document.createElement("ul");
+        functions.forEach((fn, index) => {
+          const item = document.createElement("li");
+          item.textContent = `Gerade ${labels[index]}: ${equationText(fn)}`;
+          listElement.append(item);
+        });
+        solutions.append(heading, listElement);
+        solutionButton.textContent = "Lösungen ausblenden";
+        solutionButton.setAttribute("aria-expanded", "true");
+      });
+
+      document.getElementById("new-round").addEventListener("click", makeRound);
+      makeRound();
+    })();
+  </script>
+</body>
+</html>
