@@ -50,6 +50,59 @@
       align-items: start;
     }
 
+    .tab-list {
+      display: flex;
+      gap: 8px;
+      margin: 20px 0;
+      padding: 4px 2px 10px;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+
+    .tab-list button {
+      flex: 0 0 auto;
+      min-height: 44px;
+      border-color: #cbd6e5;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .tab-list button[aria-selected="true"] {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .tab-panel[hidden] { display: none; }
+    .tab-panel:focus { outline: none; }
+    .exercise-content { display: grid; gap: 16px; }
+    .task-text { font-size: 1.05rem; font-weight: 700; }
+    .task-graph { width: min(100%, 560px); margin-inline: auto; }
+    .task-graph svg { width: 100%; }
+    .task-graph svg.is-clickable { cursor: crosshair; touch-action: manipulation; }
+    .choice-list { display: grid; gap: 9px; }
+    .choice-button { width: 100%; text-align: left; }
+    .choice-button[aria-pressed="true"] {
+      border-color: var(--blue);
+      background: #eef2ff;
+      box-shadow: inset 0 0 0 1px var(--blue);
+    }
+    .points-list { display: grid; gap: 8px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: center; }
+    th, td { min-width: 62px; padding: 8px; border: 1px solid var(--border); }
+    th { background: #f4f7fb; }
+    .table-input { min-width: 72px; max-width: 110px; margin: auto; }
+    .task-feedback { min-height: 1.5em; margin: 0; font-weight: 650; }
+    .task-feedback.good { color: var(--green); }
+    .task-feedback.try { color: var(--red); }
+    .task-hint, .task-solution { padding: 12px; border-radius: 10px; background: #f6f8fc; }
+    .task-hint[hidden], .task-solution[hidden] { display: none; }
+    .coordinate-entry { padding: 12px; box-shadow: none; }
+    .coordinate-entry legend { padding: 0 6px; }
+
     .card {
       min-width: 0;
       padding: 20px;
@@ -205,9 +258,18 @@
   <main>
     <header>
       <h1>Finde m und n!</h1>
-      <p class="intro">Lies die Geraden im Koordinatensystem ab und bestimme ihre Funktionsgleichungen <strong>f(x) = mx + n</strong>.</p>
+      <p class="intro">Übe lineare Funktionen mit Graphen, Punkten und Wertetabellen. Es gilt <strong>f(x) = mx + n</strong>.</p>
     </header>
 
+    <div class="tab-list" role="tablist" aria-label="Übungsbereiche">
+      <button id="tab-read" type="button" role="tab" aria-selected="true" aria-controls="panel-read" tabindex="0">m und n ablesen</button>
+      <button id="tab-draw" type="button" role="tab" aria-selected="false" aria-controls="panel-draw" tabindex="-1">Gerade zeichnen</button>
+      <button id="tab-points" type="button" role="tab" aria-selected="false" aria-controls="panel-points" tabindex="-1">Zwei Punkte</button>
+      <button id="tab-table" type="button" role="tab" aria-selected="false" aria-controls="panel-table" tabindex="-1">Wertetabelle</button>
+      <button id="tab-match" type="button" role="tab" aria-selected="false" aria-controls="panel-match" tabindex="-1">Gleichung zuordnen</button>
+    </div>
+
+    <section class="tab-panel" id="panel-read" role="tabpanel" aria-labelledby="tab-read" tabindex="0">
     <div class="layout">
       <section class="card" aria-labelledby="graph-title">
         <h2 id="graph-title">Das Koordinatensystem</h2>
@@ -240,6 +302,96 @@
       <p><strong>n</strong> ist der y-Achsenabschnitt: Suche den Punkt, an dem die Gerade die y-Achse schneidet.</p>
       <p><strong>m</strong> beschreibt die Steigung. Wähle zwei gut erkennbare Gitterpunkte auf der Geraden und rechne: <strong>m = Änderung nach oben oder unten ÷ Änderung nach rechts</strong>. Geht die Gerade nach rechts nach unten, ist m negativ.</p>
     </details>
+    </section>
+
+    <section class="tab-panel" id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" tabindex="0" hidden>
+      <div class="card exercise-content">
+        <h2>Zeichne die Gerade</h2>
+        <p>Setze zwei Gitterpunkte auf die gesuchte Gerade. Tippe dazu auf zwei Gitterpunkte im Koordinatensystem.</p>
+        <p id="draw-equation" class="task-text"></p>
+        <fieldset class="card coordinate-entry">
+          <legend class="subtle">Alternativ Punkte per Tastatur eingeben</legend>
+          <div class="inputs">
+            <label>Punkt A: x<input id="draw-ax" type="number" min="-8" max="8" step="1" inputmode="numeric" aria-label="Punkt A, x-Koordinate"></label>
+            <label>Punkt A: y<input id="draw-ay" type="number" min="-8" max="8" step="1" inputmode="numeric" aria-label="Punkt A, y-Koordinate"></label>
+            <label>Punkt B: x<input id="draw-bx" type="number" min="-8" max="8" step="1" inputmode="numeric" aria-label="Punkt B, x-Koordinate"></label>
+            <label>Punkt B: y<input id="draw-by" type="number" min="-8" max="8" step="1" inputmode="numeric" aria-label="Punkt B, y-Koordinate"></label>
+          </div>
+          <button type="button" class="secondary" id="draw-set-points">Punkte im Graphen markieren</button>
+        </fieldset>
+        <div class="task-graph"><svg id="draw-graph" viewBox="0 0 560 500" role="img" aria-label="Leeres Koordinatensystem von minus acht bis acht. Tippe zwei Gitterpunkte an, um die Gerade zu zeichnen."></svg></div>
+        <p id="draw-progress" class="subtle" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" id="draw-check">Prüfen</button>
+          <button type="button" class="secondary" id="draw-new">Neue Aufgabe</button>
+          <button type="button" class="secondary" id="draw-hint-button">Tipp</button>
+          <button type="button" class="secondary" id="draw-solution-button">Lösung anzeigen</button>
+        </div>
+        <p id="draw-feedback" class="task-feedback" role="status" aria-live="polite"></p>
+        <p id="draw-hint" class="task-hint" hidden></p>
+        <p id="draw-solution" class="task-solution" hidden></p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-points" role="tabpanel" aria-labelledby="tab-points" tabindex="0" hidden>
+      <div class="card exercise-content">
+        <h2>Bestimme die Funktionsgleichung</h2>
+        <p>Die Gerade geht durch zwei Punkte. Berechne zuerst die Steigung m und danach den y-Achsenabschnitt n.</p>
+        <p id="points-task" class="task-text"></p>
+        <div class="inputs">
+          <label>m (Steigung)<input id="points-m" inputmode="text" autocomplete="off" placeholder="z. B. 2/3" aria-label="Steigung m"></label>
+          <label>n (y-Achsenabschnitt)<input id="points-n" inputmode="numeric" autocomplete="off" placeholder="z. B. -2" aria-label="y-Achsenabschnitt n"></label>
+        </div>
+        <div class="actions">
+          <button type="button" id="points-check">Prüfen</button>
+          <button type="button" class="secondary" id="points-new">Neue Aufgabe</button>
+          <button type="button" class="secondary" id="points-hint-button">Tipp</button>
+          <button type="button" class="secondary" id="points-solution-button">Lösung anzeigen</button>
+        </div>
+        <p id="points-feedback" class="task-feedback" role="status" aria-live="polite"></p>
+        <p id="points-hint" class="task-hint" hidden></p>
+        <p id="points-solution" class="task-solution" hidden></p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-table" role="tabpanel" aria-labelledby="tab-table" tabindex="0" hidden>
+      <div class="card exercise-content">
+        <h2>Ergänze die Wertetabelle</h2>
+        <p>Setze die x-Werte in die Funktionsgleichung ein und ergänze die fehlenden y-Werte.</p>
+        <p id="table-equation" class="task-text"></p>
+        <div class="table-scroll">
+          <table aria-label="Wertetabelle"><thead><tr><th scope="col">x</th></tr></thead><tbody><tr id="table-values"><th scope="row">y</th></tr></tbody></table>
+        </div>
+        <div class="actions">
+          <button type="button" id="table-check">Prüfen</button>
+          <button type="button" class="secondary" id="table-new">Neue Aufgabe</button>
+          <button type="button" class="secondary" id="table-hint-button">Tipp</button>
+          <button type="button" class="secondary" id="table-solution-button">Lösung anzeigen</button>
+        </div>
+        <p id="table-feedback" class="task-feedback" role="status" aria-live="polite"></p>
+        <p id="table-hint" class="task-hint" hidden></p>
+        <p id="table-solution" class="task-solution" hidden></p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-match" role="tabpanel" aria-labelledby="tab-match" tabindex="0" hidden>
+      <div class="card exercise-content">
+        <h2>Ordne die Gleichung dem Graphen zu</h2>
+        <p>Welche farbige Gerade gehört zu dieser Funktionsgleichung?</p>
+        <p id="match-equation" class="task-text"></p>
+        <div class="task-graph"><svg id="match-graph" viewBox="0 0 560 500" role="img" aria-label="Koordinatensystem mit vier beschrifteten Geraden A bis D"></svg></div>
+        <div id="match-choices" class="choice-list" role="group" aria-label="Wähle die passende Gerade"></div>
+        <div class="actions">
+          <button type="button" id="match-check">Prüfen</button>
+          <button type="button" class="secondary" id="match-new">Neue Aufgabe</button>
+          <button type="button" class="secondary" id="match-hint-button">Tipp</button>
+          <button type="button" class="secondary" id="match-solution-button">Lösung anzeigen</button>
+        </div>
+        <p id="match-feedback" class="task-feedback" role="status" aria-live="polite"></p>
+        <p id="match-hint" class="task-hint" hidden></p>
+        <p id="match-solution" class="task-solution" hidden></p>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -490,6 +642,510 @@
 
       document.getElementById("new-round").addEventListener("click", makeRound);
       makeRound();
+    })();
+  </script>
+  <script>
+    (() => {
+      const slopes = [
+        { num: -3, den: 2 }, { num: -1, den: 1 }, { num: -3, den: 4 },
+        { num: -2, den: 3 }, { num: -1, den: 2 }, { num: -1, den: 3 },
+        { num: 1, den: 3 }, { num: 1, den: 2 }, { num: 2, den: 3 },
+        { num: 3, den: 4 }, { num: 1, den: 1 }, { num: 3, den: 2 }
+      ];
+      const colors = ["#d9485f", "#2878b5", "#198754", "#9254a5"];
+      const axisMin = -8;
+      const axisMax = 8;
+      const plot = { left: 54, top: 24, size: 448 };
+      let drawFunction;
+      let drawPoints = [];
+      let pointsFunction;
+      let tableFunction;
+      let tableXs = [];
+      let tableHidden = [];
+      let matchFunctions = [];
+      let matchTarget = 0;
+      let matchSelection = null;
+
+      function randomItem(items) {
+        return items[Math.floor(Math.random() * items.length)];
+      }
+
+      function randomFunction(slopePool = slopes, minN = -3, maxN = 3) {
+        const slope = randomItem(slopePool);
+        return { ...slope, n: Math.floor(Math.random() * (maxN - minN + 1)) + minN };
+      }
+
+      function gcd(a, b) {
+        a = a < 0n ? -a : a;
+        b = b < 0n ? -b : b;
+        while (b !== 0n) [a, b] = [b, a % b];
+        return a || 1n;
+      }
+
+      function parseFraction(value) {
+        const match = value.trim().match(/^([+-]?\d+)(?:\s*\/\s*([+-]?\d+))?$/);
+        if (!match) return null;
+        let num = BigInt(match[1]);
+        let den = match[2] ? BigInt(match[2]) : 1n;
+        if (den === 0n) return null;
+        if (den < 0n) { num = -num; den = -den; }
+        const divisor = gcd(num, den);
+        return { num: num / divisor, den: den / divisor };
+      }
+
+      function slopeText(fn) {
+        if (fn.den === 1) return String(fn.num);
+        return `${fn.num}/${fn.den}`;
+      }
+
+      function equationText(fn) {
+        const m = fn.num === 1 && fn.den === 1 ? "" :
+          fn.num === -1 && fn.den === 1 ? "-" :
+          fn.den === 1 ? String(fn.num) : `(${fn.num}/${fn.den})`;
+        const n = fn.n < 0 ? ` - ${Math.abs(fn.n)}` : ` + ${fn.n}`;
+        return `f(x) = ${m}x${n}`;
+      }
+
+      function makeSvgElement(tag, attributes = {}, text) {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function toSvgX(x) {
+        return plot.left + (x - axisMin) * plot.size / (axisMax - axisMin);
+      }
+
+      function toSvgY(y) {
+        return plot.top + (axisMax - y) * plot.size / (axisMax - axisMin);
+      }
+
+      function functionEndpoints(fn) {
+        const slope = fn.num / fn.den;
+        const candidates = [
+          [axisMin, slope * axisMin + fn.n],
+          [axisMax, slope * axisMax + fn.n],
+          [(axisMin - fn.n) / slope, axisMin],
+          [(axisMax - fn.n) / slope, axisMax]
+        ].filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y) &&
+          x >= axisMin && x <= axisMax && y >= axisMin && y <= axisMax);
+        const unique = candidates.filter(([x, y], index) =>
+          candidates.findIndex(([otherX, otherY]) =>
+            Math.abs(x - otherX) < 1e-8 && Math.abs(y - otherY) < 1e-8) === index);
+        return unique.length >= 2 ? [unique[0], unique[1]] : null;
+      }
+
+      function drawCoordinateGraph(svg, functions = [], options = {}) {
+        svg.replaceChildren();
+        const right = plot.left + plot.size;
+        const bottom = plot.top + plot.size;
+        for (let value = axisMin; value <= axisMax; value++) {
+          const x = toSvgX(value);
+          const y = toSvgY(value);
+          svg.append(
+            makeSvgElement("line", { x1: x, y1: plot.top, x2: x, y2: bottom, class: "grid-line" }),
+            makeSvgElement("line", { x1: plot.left, y1: y, x2: right, y2: y, class: "grid-line" })
+          );
+          if (value !== 0) {
+            svg.append(
+              makeSvgElement("text", {
+                x, y: toSvgY(0) + 18, "text-anchor": "middle", class: "tick-label"
+              }, String(value)),
+              makeSvgElement("text", {
+                x: toSvgX(0) - 9, y: y + 4, "text-anchor": "end", class: "tick-label"
+              }, String(value))
+            );
+          }
+        }
+        svg.append(
+          makeSvgElement("line", {
+            x1: plot.left, y1: toSvgY(0), x2: right, y2: toSvgY(0), class: "axis"
+          }),
+          makeSvgElement("line", {
+            x1: toSvgX(0), y1: plot.top, x2: toSvgX(0), y2: bottom, class: "axis"
+          }),
+          makeSvgElement("text", {
+            x: right + 10, y: toSvgY(0) + 5, class: "axis-label"
+          }, "x"),
+          makeSvgElement("text", {
+            x: toSvgX(0) + 8, y: plot.top + 8, class: "axis-label"
+          }, "y"),
+          makeSvgElement("text", {
+            x: toSvgX(0) - 8, y: toSvgY(0) + 17, "text-anchor": "end", class: "tick-label"
+          }, "0")
+        );
+
+        functions.forEach((fn, index) => {
+          const endpoints = functionEndpoints(fn);
+          if (!endpoints) return;
+          const [[x1, y1], [x2, y2]] = endpoints;
+          svg.append(makeSvgElement("line", {
+            x1: toSvgX(x1), y1: toSvgY(y1), x2: toSvgX(x2), y2: toSvgY(y2),
+            stroke: options.solutionIndex === index ? "#17834e" : colors[index],
+            "stroke-width": 3.5, "stroke-linecap": "round"
+          }));
+          if (options.labels !== false) {
+            const labelX = toSvgX(x2);
+            const labelY = Math.max(plot.top + 12, Math.min(bottom - 4, toSvgY(y2) + (y2 > 6 ? -9 : 16)));
+            svg.append(makeSvgElement("text", {
+              x: labelX + (x2 > 6 ? -8 : 8),
+              y: labelY,
+              fill: options.solutionIndex === index ? "#17834e" : colors[index],
+              "font-size": 17,
+              "font-weight": 800,
+              "text-anchor": x2 > 6 ? "end" : "start"
+            }, options.labels === true ? String.fromCharCode(65 + index) : "f"));
+          }
+        });
+
+        if (options.points) {
+          if (options.points.length === 2) {
+            svg.append(makeSvgElement("line", {
+              x1: toSvgX(options.points[0].x), y1: toSvgY(options.points[0].y),
+              x2: toSvgX(options.points[1].x), y2: toSvgY(options.points[1].y),
+              stroke: "#d9485f", "stroke-width": 3, "stroke-dasharray": "7 5"
+            }));
+          }
+          options.points.forEach((point, index) => {
+            svg.append(makeSvgElement("circle", {
+              cx: toSvgX(point.x), cy: toSvgY(point.y), r: 6,
+              fill: "#d9485f", stroke: "white", "stroke-width": 2
+            }));
+            svg.append(makeSvgElement("text", {
+              x: toSvgX(point.x) + 9, y: toSvgY(point.y) - 8,
+              fill: "#203047", "font-size": 12, "font-weight": 700
+            }, String.fromCharCode(65 + index)));
+          });
+        }
+      }
+
+      function setFeedback(id, message, isCorrect = false) {
+        const element = document.getElementById(id);
+        element.textContent = message;
+        element.className = `task-feedback${message ? (isCorrect ? " good" : " try") : ""}`;
+      }
+
+      function resetPanels(ids) {
+        for (const id of ids) {
+          document.getElementById(`${id}-feedback`).textContent = "";
+          document.getElementById(`${id}-feedback`).className = "task-feedback";
+          document.getElementById(`${id}-hint`).hidden = true;
+          document.getElementById(`${id}-solution`).hidden = true;
+          document.getElementById(`${id}-hint-button`).textContent = "Tipp";
+          document.getElementById(`${id}-solution-button`).textContent = "Lösung anzeigen";
+        }
+      }
+
+      function configureHintAndSolution(id, getHint, getSolution, onReveal) {
+        document.getElementById(`${id}-hint-button`).addEventListener("click", event => {
+          const hint = document.getElementById(`${id}-hint`);
+          hint.hidden = !hint.hidden;
+          hint.textContent = hint.hidden ? "" : getHint();
+          event.currentTarget.textContent = hint.hidden ? "Tipp" : "Tipp ausblenden";
+        });
+        document.getElementById(`${id}-solution-button`).addEventListener("click", event => {
+          const solution = document.getElementById(`${id}-solution`);
+          solution.hidden = !solution.hidden;
+          solution.textContent = solution.hidden ? "" : getSolution();
+          if (onReveal) onReveal(!solution.hidden);
+          event.currentTarget.textContent = solution.hidden ? "Lösung anzeigen" : "Lösung ausblenden";
+        });
+      }
+
+      const drawSvg = document.getElementById("draw-graph");
+      function renderDrawGraph(solution = false) {
+        drawCoordinateGraph(drawSvg, solution ? [drawFunction] : [], {
+          labels: false,
+          points: drawPoints,
+          solutionIndex: solution ? 0 : -1
+        });
+        drawSvg.classList.add("is-clickable");
+        const selectedPoints = drawPoints.map(point => `(${point.x}, ${point.y})`).join(" und ");
+        drawSvg.setAttribute(
+          "aria-label",
+          solution
+            ? `Koordinatensystem mit der Lösung ${equationText(drawFunction)}.`
+            : selectedPoints
+              ? `Koordinatensystem mit den gewählten Punkten ${selectedPoints}. Tippe weitere Gitterpunkte an oder gib Koordinaten in die Eingabefelder ein.`
+              : "Leeres Koordinatensystem von minus acht bis acht. Wähle zwei Gitterpunkte mit Tippen oder über die Koordinatenfelder."
+        );
+      }
+
+      function newDrawTask() {
+        drawFunction = randomFunction();
+        drawPoints = [];
+        ["draw-ax", "draw-ay", "draw-bx", "draw-by"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("draw-equation").textContent = equationText(drawFunction);
+        document.getElementById("draw-progress").textContent = "Noch keine Punkte ausgewählt.";
+        document.getElementById("draw-solution").hidden = true;
+        document.getElementById("draw-solution-button").textContent = "Lösung anzeigen";
+        document.getElementById("draw-hint").hidden = true;
+        document.getElementById("draw-hint-button").textContent = "Tipp";
+        setFeedback("draw-feedback", "");
+        renderDrawGraph();
+      }
+
+      drawSvg.addEventListener("click", event => {
+        const rect = drawSvg.getBoundingClientRect();
+        const localX = (event.clientX - rect.left) * 560 / rect.width;
+        const localY = (event.clientY - rect.top) * 500 / rect.height;
+        const x = Math.round(axisMin + (localX - plot.left) * (axisMax - axisMin) / plot.size);
+        const y = Math.round(axisMax - (localY - plot.top) * (axisMax - axisMin) / plot.size);
+        const gridSpacing = plot.size / (axisMax - axisMin);
+        if (x < axisMin || x > axisMax || y < axisMin || y > axisMax ||
+            Math.abs(toSvgX(x) - localX) > gridSpacing * 0.35 ||
+            Math.abs(toSvgY(y) - localY) > gridSpacing * 0.35) return;
+
+        const point = { x, y };
+        if (drawPoints.some(existing => existing.x === x && existing.y === y)) return;
+        if (drawPoints.length < 2) drawPoints.push(point);
+        else drawPoints[1] = point;
+        const pointNumber = drawPoints.length - 1;
+        const prefix = pointNumber === 0 ? "draw-a" : "draw-b";
+        document.getElementById(`${prefix}x`).value = String(x);
+        document.getElementById(`${prefix}y`).value = String(y);
+        document.getElementById("draw-progress").textContent =
+          `Punkte gesetzt: ${drawPoints.length} von 2. Tippe auf einen Gitterpunkt.`;
+        setFeedback("draw-feedback", "");
+        document.getElementById("draw-solution").hidden = true;
+        document.getElementById("draw-solution").textContent = "";
+        document.getElementById("draw-solution-button").textContent = "Lösung anzeigen";
+        renderDrawGraph();
+      });
+
+      document.getElementById("draw-set-points").addEventListener("click", () => {
+        const coordinates = ["draw-ax", "draw-ay", "draw-bx", "draw-by"].map(id =>
+          document.getElementById(id).valueAsNumber);
+        if (coordinates.some(value => !Number.isInteger(value) || value < axisMin || value > axisMax)) {
+          setFeedback("draw-feedback", "Gib für beide Punkte ganze Koordinaten zwischen -8 und 8 ein.");
+          return;
+        }
+        const first = { x: coordinates[0], y: coordinates[1] };
+        const second = { x: coordinates[2], y: coordinates[3] };
+        if (first.x === second.x && first.y === second.y) {
+          setFeedback("draw-feedback", "Wähle zwei unterschiedliche Punkte.");
+          return;
+        }
+        drawPoints = [first, second];
+        document.getElementById("draw-progress").textContent = "Punkte gesetzt: 2 von 2.";
+        document.getElementById("draw-solution").hidden = true;
+        document.getElementById("draw-solution").textContent = "";
+        document.getElementById("draw-solution-button").textContent = "Lösung anzeigen";
+        setFeedback("draw-feedback", "");
+        renderDrawGraph();
+      });
+
+      document.getElementById("draw-check").addEventListener("click", () => {
+        if (drawPoints.length < 2) {
+          setFeedback("draw-feedback", "Wähle zuerst zwei verschiedene Gitterpunkte aus.");
+          return;
+        }
+        const correct = drawPoints.every(point =>
+          BigInt(drawFunction.num) * BigInt(point.x) +
+            BigInt(drawFunction.n) * BigInt(drawFunction.den) ===
+            BigInt(point.y) * BigInt(drawFunction.den));
+        setFeedback(
+          "draw-feedback",
+          correct ? "Richtig! Beide Punkte liegen auf der Geraden." : "Die Punkte liegen noch nicht beide auf der Geraden. Prüfe m und n.",
+          correct
+        );
+      });
+
+      document.getElementById("draw-new").addEventListener("click", newDrawTask);
+      configureHintAndSolution(
+        "draw",
+        () => "Der Graph muss den y-Achsenabschnitt n treffen. Nutze m als „hoch/runter geteilt durch rechts“ und suche zwei Gitterpunkte.",
+        () => `${equationText(drawFunction)}. Wähle zum Beispiel (0, ${drawFunction.n}) und (${drawFunction.den}, ${drawFunction.n + drawFunction.num}).`,
+        visible => renderDrawGraph(visible)
+      );
+
+      function newPointsTask() {
+        pointsFunction = randomFunction();
+        const x2 = pointsFunction.den;
+        document.getElementById("points-task").textContent =
+          `Punkt A: (0, ${pointsFunction.n})   ·   Punkt B: (${x2}, ${pointsFunction.n + pointsFunction.num})`;
+        document.getElementById("points-m").value = "";
+        document.getElementById("points-n").value = "";
+        resetPanels(["points"]);
+      }
+
+      document.getElementById("points-check").addEventListener("click", () => {
+        const answerM = parseFraction(document.getElementById("points-m").value);
+        const answerN = document.getElementById("points-n").value.trim();
+        const validN = /^[+-]?\d+$/.test(answerN) && Number.isSafeInteger(Number(answerN));
+        const mCorrect = answerM &&
+          answerM.num * BigInt(pointsFunction.den) === BigInt(pointsFunction.num) * answerM.den;
+        const nCorrect = validN && Number(answerN) === pointsFunction.n;
+        const correct = Boolean(mCorrect && nCorrect);
+        let message = "Noch nicht ganz. Prüfe die Steigung und den y-Achsenabschnitt.";
+        if (correct) message = "Richtig! Du hast m und n gefunden.";
+        else if (!answerM) message = "Gib m als Bruch (z. B. 2/3) oder ganze Zahl ein.";
+        else if (!validN) message = "n muss eine ganze Zahl sein.";
+        else if (mCorrect) message = "m stimmt. Prüfe noch n.";
+        else if (nCorrect) message = "n stimmt. Prüfe noch m.";
+        setFeedback("points-feedback", message, correct);
+      });
+
+      document.getElementById("points-new").addEventListener("click", newPointsTask);
+      configureHintAndSolution(
+        "points",
+        () => "Berechne m = (y₂ − y₁) ÷ (x₂ − x₁). Setze danach einen der Punkte in y = mx + n ein, um n zu finden.",
+        () => `m = ${slopeText(pointsFunction)} und n = ${pointsFunction.n}. Also: ${equationText(pointsFunction)}.`
+      );
+
+      function newTableTask() {
+        const tableSlopes = slopes.filter(slope => slope.den === 1 && slope.num !== 0);
+        tableFunction = randomFunction(tableSlopes);
+        tableXs = [-2, -1, 1, 2];
+        tableHidden = [...tableXs].sort(() => Math.random() - 0.5).slice(0, 2);
+        document.getElementById("table-equation").textContent = equationText(tableFunction);
+        const head = document.querySelector("#panel-table thead tr");
+        const body = document.getElementById("table-values");
+        const xHeading = document.createElement("th");
+        xHeading.scope = "col";
+        xHeading.textContent = "x";
+        head.replaceChildren(xHeading);
+        const yHeading = document.createElement("th");
+        yHeading.scope = "row";
+        yHeading.textContent = "y";
+        body.replaceChildren(yHeading);
+        tableXs.forEach((x, index) => {
+          const xValue = document.createElement("th");
+          xValue.scope = "col";
+          xValue.textContent = String(x);
+          head.append(xValue);
+          const cell = document.createElement("td");
+          if (tableHidden.includes(x)) {
+            const input = document.createElement("input");
+            input.className = "table-input";
+            input.type = "text";
+            input.inputMode = "numeric";
+            input.autocomplete = "off";
+            input.setAttribute("aria-label", `y-Wert für x gleich ${x}`);
+            input.dataset.x = String(x);
+            cell.append(input);
+          } else {
+            cell.textContent = String(tableFunction.num * x + tableFunction.n);
+          }
+          body.append(cell);
+        });
+        resetPanels(["table"]);
+      }
+
+      document.getElementById("table-check").addEventListener("click", () => {
+        const fields = [...document.querySelectorAll("#table-values input")];
+        let correctCount = 0;
+        let invalid = false;
+        fields.forEach(input => {
+          const answer = input.value.trim();
+          if (!/^[+-]?\d+$/.test(answer) || !Number.isSafeInteger(Number(answer))) {
+            invalid = true;
+            return;
+          }
+          const expected = tableFunction.num * Number(input.dataset.x) + tableFunction.n;
+          if (Number(answer) === expected) correctCount++;
+        });
+        const correct = correctCount === fields.length;
+        const message = correct
+          ? "Sehr gut! Alle fehlenden Werte stimmen."
+          : invalid
+            ? "Bitte trage in jedes Feld eine ganze Zahl ein."
+            : `${correctCount} von ${fields.length} Werten richtig. Rechne y = mx + n für jeden x-Wert.`;
+        setFeedback("table-feedback", message, correct);
+      });
+
+      document.getElementById("table-new").addEventListener("click", newTableTask);
+      configureHintAndSolution(
+        "table",
+        () => "Setze jeden fehlenden x-Wert in die Funktionsgleichung ein und rechne zuerst m · x, dann plus n.",
+        () => `Die fehlenden y-Werte sind: ${tableHidden.map(x => `für x = ${x}: y = ${tableFunction.num * x + tableFunction.n}`).join("; ")}.`
+      );
+
+      function newMatchTask() {
+        const available = slopes.slice();
+        matchFunctions = [];
+        for (let i = 0; i < 4; i++) {
+          const index = Math.floor(Math.random() * available.length);
+          matchFunctions.push(randomFunction([available.splice(index, 1)[0]]));
+        }
+        matchTarget = Math.floor(Math.random() * matchFunctions.length);
+        matchSelection = null;
+        document.getElementById("match-equation").textContent = equationText(matchFunctions[matchTarget]);
+        drawCoordinateGraph(document.getElementById("match-graph"), matchFunctions, { labels: true });
+        const choices = document.getElementById("match-choices");
+        choices.replaceChildren();
+        matchFunctions.forEach((fn, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary choice-button";
+          button.textContent = `Gerade ${String.fromCharCode(65 + index)}`;
+          button.setAttribute("aria-pressed", "false");
+          button.addEventListener("click", () => {
+            matchSelection = index;
+            choices.querySelectorAll("button").forEach((choice, choiceIndex) =>
+              choice.setAttribute("aria-pressed", String(choiceIndex === index)));
+            setFeedback("match-feedback", "");
+          });
+          choices.append(button);
+        });
+        resetPanels(["match"]);
+      }
+
+      document.getElementById("match-check").addEventListener("click", () => {
+        if (matchSelection === null) {
+          setFeedback("match-feedback", "Wähle zuerst eine Gerade aus.");
+          return;
+        }
+        const correct = matchSelection === matchTarget;
+        setFeedback(
+          "match-feedback",
+          correct ? "Richtig zugeordnet!" : "Das passt noch nicht. Vergleiche Steigung und y-Achsenabschnitt.",
+          correct
+        );
+      });
+
+      document.getElementById("match-new").addEventListener("click", newMatchTask);
+      configureHintAndSolution(
+        "match",
+        () => "Achte zuerst darauf, wo die Gerade die y-Achse schneidet (n). Vergleiche dann, wie stark sie nach rechts steigt oder fällt (m).",
+        () => `Das ist Gerade ${String.fromCharCode(65 + matchTarget)}. ${equationText(matchFunctions[matchTarget])}.`,
+        visible => drawCoordinateGraph(document.getElementById("match-graph"), matchFunctions, {
+          labels: true, solutionIndex: visible ? matchTarget : -1
+        })
+      );
+
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      function activateTab(tab, moveFocus = false) {
+        tabs.forEach(item => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+          document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+        });
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activateTab(tab));
+        tab.addEventListener("keydown", event => {
+          let nextIndex;
+          if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          activateTab(tabs[nextIndex], true);
+        });
+      });
+
+      newDrawTask();
+      newPointsTask();
+      newTableTask();
+      newMatchTask();
     })();
   </script>
 </body>
