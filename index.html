@@ -340,7 +340,7 @@
         <p id="points-task" class="task-text"></p>
         <div class="inputs">
           <label>m (Steigung)<input id="points-m" inputmode="text" autocomplete="off" placeholder="z. B. 2/3" aria-label="Steigung m"></label>
-          <label>n (y-Achsenabschnitt)<input id="points-n" inputmode="numeric" autocomplete="off" placeholder="z. B. -2" aria-label="y-Achsenabschnitt n"></label>
+          <label>n (y-Achsenabschnitt)<input id="points-n" inputmode="text" autocomplete="off" placeholder="z. B. -2" aria-label="y-Achsenabschnitt n"></label>
         </div>
         <div class="actions">
           <button type="button" id="points-check">Prüfen</button>
@@ -540,7 +540,7 @@
           nLabel.textContent = "n (y-Achsenabschnitt)";
           const nInput = document.createElement("input");
           nInput.type = "text";
-          nInput.inputMode = "numeric";
+          nInput.inputMode = "text";
           nInput.name = `n-${index}`;
           nInput.placeholder = "z. B. -2";
           nInput.autocomplete = "off";
@@ -1022,7 +1022,7 @@
             const input = document.createElement("input");
             input.className = "table-input";
             input.type = "text";
-            input.inputMode = "numeric";
+            input.inputMode = "text";
             input.autocomplete = "off";
             input.setAttribute("aria-label", `y-Wert für x gleich ${x}`);
             input.dataset.x = String(x);
